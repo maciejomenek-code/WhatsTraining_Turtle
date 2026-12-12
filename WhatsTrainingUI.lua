@@ -276,6 +276,10 @@ function WhatsTrainingUI:SetItems(spells)
             local schoolName = "$schoolRow-" .. spellCategory.name
             local school = CreateFrame("Button", schoolName, self.frame)
             school:SetHeight(ROW_HEIGHT)
+            school:EnableMouseWheel(true)
+            school:SetScript("OnMouseWheel", function()
+              WhatsTrainingUI:Scroll(arg1)
+            end)
 
             local schoolLabel = school:CreateFontString(schoolName .. "-school", "OVERLAY", "GameFontWhite")
             schoolLabel:SetAllPoints()
