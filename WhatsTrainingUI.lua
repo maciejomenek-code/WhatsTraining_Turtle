@@ -21,12 +21,13 @@ function WhatsTrainingUI:Initialize()
 end
 
 function WhatsTrainingUI:Update()
-  local totalItems = Utils.tableLength(self.rows) + 1
+  local totalItems = Utils.tableLength(self.rows)
   FauxScrollFrame_Update(self.scrollBar, totalItems, MAX_VISIBLE_ROWS, ROW_HEIGHT);
 
+  -- FauxScrollFrame offsets are zero-based; row indices are one-based.
   local offset = FauxScrollFrame_GetOffset(self.scrollBar)
   for i, row in ipairs(self.rows) do
-    if i >= offset and i < offset + MAX_VISIBLE_ROWS then
+    if i > offset and i <= offset + MAX_VISIBLE_ROWS then
       local previousRow = self.rows[i - 1]
       if previousRow and previousRow:IsVisible() then
         row:SetPoint("TOPLEFT", previousRow, "BOTTOMLEFT", 0, -2)
@@ -38,6 +39,24 @@ function WhatsTrainingUI:Update()
       row:Hide()
     end
   end
+end
+
+-- Scroll the FauxScrollFrame by a few rows per mouse-wheel notch.
+function WhatsTrainingUI:Scroll(delta)
+  local scrollbar = getglobal(self.scrollBar:GetName() .. "ScrollBar")
+  if not scrollbar then return end
+
+  local minValue, maxValue = scrollbar:GetMinMaxValues()
+  local value = scrollbar:GetValue()
+  local step = ROW_HEIGHT * 3
+
+  if delta > 0 then
+    value = value - step
+  else
+    value = value + step
+  end
+
+  scrollbar:SetValue(math.max(minValue, math.min(maxValue, value)))
 end
 
 function WhatsTrainingUI:ClearItems()
@@ -122,7 +141,6 @@ function WhatsTrainingUI:InitDisplay()
   self.frame:SetFrameLevel(SpellBookFrame:GetFrameLevel() + 5)
   -- prevents mouse hover leaking but allows close button clicks
   self.frame:EnableMouse(false)
-  self.frame:EnableMouseWheel(true)
 
   self.tab = WhatsTrainingUI:SetupTab()
 
@@ -147,12 +165,24 @@ function WhatsTrainingUI:InitDisplay()
   self.scrollBar:SetScript("OnVerticalScroll", function()
     FauxScrollFrame_OnVerticalScroll(ROW_HEIGHT, function() WhatsTrainingUI:Update() end)
   end)
-  
-  -- Enable mouse on scrollbar content area - positioned to not block spell tabs on left
+
+  -- The Vanilla client does not automatically wire mouse-wheel input to a
+  -- FauxScrollFrame. Handle it on the scroll frame and its row hit targets.
+  self.scrollBar:EnableMouse(true)
+  self.scrollBar:EnableMouseWheel(true)
+  self.scrollBar:SetScript("OnMouseWheel", function()
+    WhatsTrainingUI:Scroll(arg1)
+  end)
+
+  -- Keep the blank area between rows scrollable as well.
   local scrollContent = CreateFrame("Frame", nil, self.frame)
   scrollContent:SetPoint("TOPLEFT", 60, -70)
   scrollContent:SetPoint("BOTTOMRIGHT", -60, 80)
   scrollContent:EnableMouse(true)
+  scrollContent:EnableMouseWheel(true)
+  scrollContent:SetScript("OnMouseWheel", function()
+    WhatsTrainingUI:Scroll(arg1)
+  end)
 
   self.frame:Hide()
 end
@@ -217,6 +247,10 @@ function WhatsTrainingUI:SetItems(spells)
       local headerName = "$headerRow-" .. spellCategory.name
       local header = CreateFrame("Button", headerName, self.frame)
       header:SetHeight(ROW_HEIGHT)
+      header:EnableMouseWheel(true)
+      header:SetScript("OnMouseWheel", function()
+        WhatsTrainingUI:Scroll(arg1)
+      end)
 
       local headerLabel = header:CreateFontString(headerName .. "-header", "OVERLAY", "GameFontWhite")
       headerLabel:SetAllPoints()
@@ -263,6 +297,10 @@ function WhatsTrainingUI:SetItems(spells)
         row.spell = categorySpell
         row:SetHeight(ROW_HEIGHT)
         row:EnableMouse(true)
+        row:EnableMouseWheel(true)
+        row:SetScript("OnMouseWheel", function()
+          WhatsTrainingUI:Scroll(arg1)
+        end)
         row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
         row:SetScript("OnEnter", function()
           self.tooltip:SetOwner(row, "ANCHOR_RIGHT")
