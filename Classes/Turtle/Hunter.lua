@@ -11,8 +11,6 @@ ClassSpellsByLevel["HUNTER"] = {
 	[4] = {
 		{id=13163,name="Aspect of the Monkey",subText="",level=4,icon="Interface\\Icons\\Ability_Hunter_AspectOfTheMonkey",school="Beast Mastery"},
 		{id=1978,name="Serpent Sting",subText="Rank 1",level=4,icon="Interface\\Icons\\Ability_Hunter_Quickshot",school="Marksmanship"},
-		{id=45652,name="Aspect of the Snake",subText="",level=4,icon="Interface\\Icons\\ability_hunter_aspectoftheviper",school="Beast Mastery"},
-		{id=45651,name="Aspect of the Fox",subText="",level=4,icon="Interface\\Icons\\ability_hunter_aspectofthefox",school="Beast Mastery"}
 	},
 	[6] = {
 		{id=1130,name="Hunter's Mark",subText="Rank 1",level=6,icon="Interface\\Icons\\Ability_Hunter_SniperShot",school="Marksmanship"},
