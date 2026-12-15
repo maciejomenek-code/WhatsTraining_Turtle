@@ -10,6 +10,8 @@ local TAB_HIGHLIGHT_TEXTURE_FILEID = "Interface\\Buttons\\ButtonHilight-Square"
 local TAB_CHECKED_TEXTURE_FILEID = "Interface\\Buttons\\CheckButtonHilight"
 
 local ROW_HEIGHT = 14
+local ROW_SPACING = 2
+local SCROLL_ROW_HEIGHT = ROW_HEIGHT + ROW_SPACING
 local MAX_VISIBLE_ROWS = 22
 
 function WhatsTrainingUI:Initialize()
@@ -22,7 +24,7 @@ end
 
 function WhatsTrainingUI:Update()
   local totalItems = Utils.tableLength(self.rows)
-  FauxScrollFrame_Update(self.scrollBar, totalItems, MAX_VISIBLE_ROWS, ROW_HEIGHT);
+  FauxScrollFrame_Update(self.scrollBar, totalItems, MAX_VISIBLE_ROWS, SCROLL_ROW_HEIGHT);
 
   -- FauxScrollFrame offsets are zero-based; row indices are one-based.
   local offset = FauxScrollFrame_GetOffset(self.scrollBar)
@@ -48,7 +50,7 @@ function WhatsTrainingUI:Scroll(delta)
 
   local minValue, maxValue = scrollbar:GetMinMaxValues()
   local value = scrollbar:GetValue()
-  local step = ROW_HEIGHT * 3
+  local step = SCROLL_ROW_HEIGHT * 3
 
   if delta > 0 then
     value = value - step
@@ -163,7 +165,7 @@ function WhatsTrainingUI:InitDisplay()
   self.scrollBar:SetScript("OnShow", function() WhatsTrainingUI:Update() end)
 
   self.scrollBar:SetScript("OnVerticalScroll", function()
-    FauxScrollFrame_OnVerticalScroll(ROW_HEIGHT, function() WhatsTrainingUI:Update() end)
+    FauxScrollFrame_OnVerticalScroll(SCROLL_ROW_HEIGHT, function() WhatsTrainingUI:Update() end)
   end)
 
   -- The Vanilla client does not automatically wire mouse-wheel input to a
