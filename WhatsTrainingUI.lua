@@ -31,6 +31,12 @@ function WhatsTrainingUI:Update()
   for i, row in ipairs(self.rows) do
     if i > offset and i <= offset + MAX_VISIBLE_ROWS then
       local previousRow = self.rows[i - 1]
+
+      -- Rows are reused across scroll updates. Clear their old anchors before
+      -- assigning the new visible position, otherwise stale anchors can keep
+      -- rows tied to their original list positions.
+      row:ClearAllPoints()
+      row:SetPoint("RIGHT", self.scrollBar)
       if previousRow and previousRow:IsVisible() then
         row:SetPoint("TOPLEFT", previousRow, "BOTTOMLEFT", 0, -2)
       else
