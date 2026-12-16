@@ -170,8 +170,15 @@ function WhatsTrainingUI:InitDisplay()
 
   self.scrollBar:SetScript("OnShow", function() WhatsTrainingUI:Update() end)
 
+  -- Read the slider value directly instead of relying on FauxScrollFrame's
+  -- implicit legacy globals (this/arg1). This keeps the thumb position and
+  -- the row offset synchronized when the slider is moved.
   self.scrollBar:SetScript("OnVerticalScroll", function()
-    FauxScrollFrame_OnVerticalScroll(SCROLL_ROW_HEIGHT, function() WhatsTrainingUI:Update() end)
+    local scrollbar = getglobal(self.scrollBar:GetName() .. "ScrollBar")
+    if not scrollbar then return end
+
+    self.scrollBar.offset = math.floor((scrollbar:GetValue() / SCROLL_ROW_HEIGHT) + 0.5)
+    WhatsTrainingUI:Update()
   end)
 
   -- The Vanilla client does not automatically wire mouse-wheel input to a
